@@ -57,7 +57,7 @@ local ok, err = pcall(function()
 
 	local COLOR_KEYS = {"window", "windowTrans", "gradient", "panel", "panelTrans", "card", "cardTrans",
 		"field", "fieldTrans", "text", "muted", "accent", "toggleOff", "knob", "stroke", "strokeTrans",
-		"blur", "blurSize"}
+		"blur", "blurSize", "glow", "radius", "sizeOffset"}
 	local COLOR_SET = {}
 	for _, k in ipairs(COLOR_KEYS) do COLOR_SET[k] = true end
 
@@ -69,6 +69,7 @@ local ok, err = pcall(function()
 		text = C(226, 231, 245), muted = C(118, 127, 152), accent = C(78, 124, 245),
 		toggleOff = C(58, 64, 82), knob = C(255, 255, 255),
 		stroke = C(255, 255, 255), strokeTrans = 0.86, blur = false, blurSize = 14,
+		glow = 0, radius = 18, sizeOffset = 0,
 	}
 	local function def(name, t)
 		local full = {}
@@ -77,32 +78,41 @@ local ok, err = pcall(function()
 		presets[name] = full
 	end
 	def("Liquid Glass", {
-		window = C(150, 180, 230), windowTrans = 0.68, gradient = 0.35,
-		panel = C(255, 255, 255), panelTrans = 0.93, card = C(255, 255, 255), cardTrans = 0.9,
-		fieldTrans = 0.86, text = C(255, 255, 255), muted = C(214, 224, 243), accent = C(130, 190, 255),
-		toggleOff = C(120, 135, 170), strokeTrans = 0.55, blur = true, blurSize = 16,
+		window = C(16, 19, 38), windowTrans = 0.3, gradient = 0.3,
+		panel = C(22, 26, 52), panelTrans = 0.6,
+		card = C(34, 40, 78), cardTrans = 0.55,
+		fieldTrans = 0.9,
+		text = C(242, 245, 255), muted = C(150, 160, 198), accent = C(116, 124, 255),
+		toggleOff = C(66, 72, 112),
+		stroke = C(150, 160, 255), strokeTrans = 0.62,
+		blur = true, blurSize = 18, glow = 0.65, radius = 16, sizeOffset = 1,
 	})
 	def("Clear Glass", {
-		window = C(255, 255, 255), windowTrans = 0.9, gradient = 0,
-		panel = C(255, 255, 255), panelTrans = 0.96, card = C(255, 255, 255), cardTrans = 0.94,
-		fieldTrans = 0.9, text = C(255, 255, 255), muted = C(200, 208, 224), accent = C(170, 210, 255),
-		toggleOff = C(110, 120, 140), strokeTrans = 0.5, blur = true, blurSize = 10,
+		window = C(12, 14, 28), windowTrans = 0.5, gradient = 0.2,
+		panel = C(255, 255, 255), panelTrans = 0.94, card = C(255, 255, 255), cardTrans = 0.92,
+		fieldTrans = 0.88, text = C(255, 255, 255), muted = C(190, 198, 222), accent = C(130, 175, 255),
+		toggleOff = C(90, 100, 130), stroke = C(255, 255, 255), strokeTrans = 0.6,
+		blur = true, blurSize = 12, glow = 0.4, radius = 16, sizeOffset = 1,
 	})
 	def("Aurora", {
 		window = C(34, 26, 58), panel = C(22, 17, 40), card = C(30, 24, 52),
 		text = C(236, 230, 255), muted = C(150, 138, 185), accent = C(170, 92, 255), toggleOff = C(66, 58, 96),
+		glow = 0.3,
 	})
 	def("Crimson", {
 		window = C(40, 20, 25), panel = C(26, 13, 16), card = C(34, 17, 21),
 		text = C(250, 232, 234), muted = C(160, 120, 126), accent = C(255, 72, 92), toggleOff = C(84, 52, 58),
+		glow = 0.3,
 	})
 	def("Emerald", {
 		window = C(18, 40, 34), panel = C(10, 24, 21), card = C(16, 36, 31),
 		text = C(226, 248, 240), muted = C(112, 156, 140), accent = C(52, 211, 153), toggleOff = C(48, 76, 68),
+		glow = 0.3,
 	})
 	def("Sakura", {
 		window = C(52, 30, 44), panel = C(34, 20, 30), card = C(42, 25, 37),
 		text = C(255, 236, 246), muted = C(176, 130, 156), accent = C(255, 128, 184), toggleOff = C(92, 58, 80),
+		glow = 0.3,
 	})
 	def("Monochrome", {
 		window = C(34, 34, 36), panel = C(17, 17, 18), card = C(22, 22, 24),
@@ -118,7 +128,7 @@ local ok, err = pcall(function()
 	})
 	local presetOrder = {"Midnight", "Liquid Glass", "Clear Glass", "Aurora", "Crimson", "Emerald", "Sakura", "Monochrome", "Light"}
 
-	local T = {radius = 18, family = "Gotham", sizeOffset = 0, uiScale = 1, menuKey = "F4", preset = "Midnight"}
+	local T = {family = "Gotham", uiScale = 1, menuKey = "F4", preset = "Midnight"}
 	for _, k in ipairs(COLOR_KEYS) do T[k] = presets["Midnight"][k] end
 
 	-- =====================================================
@@ -158,7 +168,7 @@ local ok, err = pcall(function()
 			local v = T[k]
 			if typeof(v) == "Color3" then t[k] = toHex(v) else t[k] = v end
 		end
-		t.radius, t.family, t.sizeOffset, t.uiScale = T.radius, T.family, T.sizeOffset, T.uiScale
+		t.family, t.uiScale = T.family, T.uiScale
 		return HttpService:JSONEncode(t)
 	end
 	local function importTheme(str)
@@ -173,8 +183,6 @@ local ok, err = pcall(function()
 				T[k] = v
 			end
 		end
-		if type(t.radius) == "number" then T.radius = t.radius end
-		if type(t.sizeOffset) == "number" then T.sizeOffset = t.sizeOffset end
 		if type(t.uiScale) == "number" then T.uiScale = math.clamp(t.uiScale, 0.7, 1.3) end
 		if t.family and FAMILIES[t.family] then T.family = t.family end
 		T.preset = "Custom"
@@ -268,18 +276,43 @@ local ok, err = pcall(function()
 	end
 
 	-- =====================================================
-	-- ROOT WINDOW
+	-- ROOT, GLOW AND WINDOW
 	-- =====================================================
-	local gui = new("ScreenGui", {Name = "GlassUI", ResetOnSpawn = false}, playerGui)
-	local window = new("Frame", {
+	local gui = new("ScreenGui", {Name = "GlassUI", ResetOnSpawn = false, IgnoreGuiInset = true}, playerGui)
+	local root = new("Frame", {
 		Size = UDim2.fromOffset(860, 580), Position = UDim2.fromScale(0.5, 0.5),
-		AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0,
+		AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1, BorderSizePixel = 0,
 	}, gui)
+	local scaleObj = new("UIScale", {}, root)
+	bind(function() scaleObj.Scale = T.uiScale end)
+
+	-- glow: stacked soft rings behind the window, tinted by the accent
+	local RINGS, STEP = 10, 3
+	local rings = {}
+	for i = 1, RINGS do
+		local off = STEP * (i - 1)
+		local r = new("Frame", {
+			Size = UDim2.new(1, off * 2, 1, off * 2), Position = UDim2.fromOffset(-off, -off),
+			BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 1,
+		}, root)
+		local c = new("UICorner", {}, r)
+		local s = new("UIStroke", {Thickness = STEP}, r)
+		pcall(function() s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border end)
+		rings[i] = {c = c, s = s}
+	end
+	bind(function()
+		for i, r in ipairs(rings) do
+			r.c.CornerRadius = UDim.new(0, math.max(0, T.radius + STEP * (i - 1)))
+			r.s.Color = T.accent
+			local a = T.glow * 0.34 * (1 - (i - 1) / RINGS) ^ 2
+			r.s.Transparency = 1 - math.clamp(a, 0, 1)
+		end
+	end)
+
+	local window = new("Frame", {Size = UDim2.fromScale(1, 1), BorderSizePixel = 0, ZIndex = 2}, root)
 	surface(window, "window")
 	corner(window, 0)
 	stroke(window, 0, 1.2)
-	local scaleObj = new("UIScale", {}, window)
-	bind(function() scaleObj.Scale = T.uiScale end)
 	local grad = new("UIGradient", {Rotation = 90}, window)
 	bind(function()
 		local s = 1 - T.gradient
@@ -288,7 +321,7 @@ local ok, err = pcall(function()
 
 	updateBlur = function()
 		if not Lighting then return end
-		if T.blur and window.Visible then
+		if T.blur and root.Visible then
 			if not blurFx or not blurFx.Parent then
 				blurFx = Instance.new("BlurEffect")
 				blurFx.Name = "GlassBlur"
@@ -301,45 +334,65 @@ local ok, err = pcall(function()
 		end
 	end
 
-	-- dropdown popup
-	local popup, blocker
+	-- =====================================================
+	-- POPUPS (dropdown + color picker)
+	-- =====================================================
+	local popup, blocker, pickerDrag
 	local function closePopup()
+		pickerDrag = nil
 		if popup then popup:Destroy(); popup = nil end
 		if blocker then blocker:Destroy(); blocker = nil end
 	end
-	local function openDropdown(anchor, options, current, onPick)
+	local function pointerOf(input)
+		if input.UserInputType == Enum.UserInputType.Touch then
+			return Vector2.new(input.Position.X, input.Position.Y)
+		end
+		return UIS:GetMouseLocation()
+	end
+	local function makePopup(anchor, w, h, alignRight)
 		closePopup()
 		local s = T.uiScale
 		local rel = (anchor.AbsolutePosition - window.AbsolutePosition) / s
 		local aw, ah = anchor.AbsoluteSize.X / s, anchor.AbsoluteSize.Y / s
-		local itemH, pad = 26, 4
-		local h = math.min(#options, 7) * itemH + pad * 2
+		local winW, winH = window.AbsoluteSize.X / s, window.AbsoluteSize.Y / s
+		local x = alignRight and (rel.X + aw - w) or rel.X
+		x = math.clamp(x, 4, math.max(4, winW - w - 4))
 		local y = rel.Y + ah + 4
-		if y + h > window.AbsoluteSize.Y / s - 4 then y = math.max(4, rel.Y - h - 4) end
+		if y + h > winH - 4 then y = math.max(4, rel.Y - h - 4) end
 		local lum = 0.299 * T.text.R + 0.587 * T.text.G + 0.114 * T.text.B
 		local bg = (lum > 0.5) and T.window:Lerp(Color3.new(0, 0, 0), 0.55) or T.window:Lerp(Color3.new(1, 1, 1), 0.55)
 
 		blocker = new("TextButton", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "",
 			AutoButtonColor = false, ZIndex = 90}, window)
 		blocker.MouseButton1Click:Connect(closePopup)
-		popup = new("ScrollingFrame", {
-			Size = UDim2.fromOffset(aw, h), Position = UDim2.fromOffset(rel.X, y), BackgroundColor3 = bg,
-			BackgroundTransparency = 0.02, BorderSizePixel = 0, ScrollBarThickness = 2,
-			CanvasSize = UDim2.new(0, 0, 0, #options * itemH + pad * 2), ZIndex = 100,
-		}, popup and popup or window)
-		new("UICorner", {CornerRadius = UDim.new(0, math.max(2, T.radius - 10))}, popup)
+		popup = new("Frame", {
+			Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y), BackgroundColor3 = bg,
+			BackgroundTransparency = 0.02, BorderSizePixel = 0, Active = true, ZIndex = 100,
+		}, window)
+		new("UICorner", {CornerRadius = UDim.new(0, math.max(4, T.radius - 8))}, popup)
 		local ps = new("UIStroke", {Color = T.stroke, Transparency = math.min(1, T.strokeTrans + 0.05), Thickness = 1}, popup)
 		pcall(function() ps.ApplyStrokeMode = Enum.ApplyStrokeMode.Border end)
+		return popup
+	end
+
+	local function openDropdown(anchor, options, current, onPick)
+		local itemH, pad = 26, 4
+		local h = math.min(#options, 7) * itemH + pad * 2
+		local p = makePopup(anchor, anchor.AbsoluteSize.X / T.uiScale, h, false)
+		local sf = new("ScrollingFrame", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2,
+			CanvasSize = UDim2.new(0, 0, 0, #options * itemH + pad * 2), ZIndex = 101,
+		}, p)
 		for n, opt in ipairs(options) do
 			local b = new("TextButton", {
 				Size = UDim2.new(1, -8, 0, itemH), Position = UDim2.fromOffset(4, pad + (n - 1) * itemH),
 				BackgroundColor3 = T.accent, BackgroundTransparency = 1, Text = tostring(opt),
 				Font = fontOf("m"), TextSize = 12 + T.sizeOffset, AutoButtonColor = false, BorderSizePixel = 0,
 				TextColor3 = (opt == current) and T.accent or T.text, TextXAlignment = Enum.TextXAlignment.Left,
-				ZIndex = 101,
-			}, popup)
+				ZIndex = 102,
+			}, sf)
 			new("UIPadding", {PaddingLeft = UDim.new(0, 8)}, b)
-			new("UICorner", {CornerRadius = UDim.new(0, math.max(2, T.radius - 12))}, b)
+			new("UICorner", {CornerRadius = UDim.new(0, math.max(3, T.radius - 12))}, b)
 			b.MouseEnter:Connect(function() TweenService:Create(b, quick, {BackgroundTransparency = 0.82}):Play() end)
 			b.MouseLeave:Connect(function() TweenService:Create(b, quick, {BackgroundTransparency = 1}):Play() end)
 			b.MouseButton1Click:Connect(function()
@@ -347,6 +400,153 @@ local ok, err = pcall(function()
 				onPick(opt)
 			end)
 		end
+	end
+
+	local function openColorPicker(anchor, getC, setC)
+		local W, H = 196, 184
+		local p = makePopup(anchor, W, H, true)
+		local h, s, v = getC():ToHSV()
+		local white = Color3.new(1, 1, 1)
+
+		local sv = new("Frame", {
+			Size = UDim2.fromOffset(W - 20, 120), Position = UDim2.fromOffset(10, 10),
+			BackgroundColor3 = Color3.fromHSV(h, 1, 1), BorderSizePixel = 0, Active = true, ZIndex = 101,
+		}, p)
+		new("UICorner", {CornerRadius = UDim.new(0, 8)}, sv)
+		local wl = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 102}, sv)
+		new("UICorner", {CornerRadius = UDim.new(0, 8)}, wl)
+		new("UIGradient", {Transparency = NumberSequence.new(0, 1)}, wl)
+		local bl = new("Frame", {Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0), BorderSizePixel = 0, ZIndex = 103}, sv)
+		new("UICorner", {CornerRadius = UDim.new(0, 8)}, bl)
+		new("UIGradient", {Rotation = 90, Transparency = NumberSequence.new(1, 0)}, bl)
+		local cur = new("Frame", {Size = UDim2.fromOffset(12, 12), BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 104}, sv)
+		pill(cur)
+		new("UIStroke", {Color = white, Thickness = 2}, cur)
+
+		local hue = new("Frame", {
+			Size = UDim2.fromOffset(W - 20, 12), Position = UDim2.fromOffset(10, 140),
+			BackgroundColor3 = white, BorderSizePixel = 0, Active = true, ZIndex = 101,
+		}, p)
+		pill(hue)
+		local kps = {}
+		for i = 0, 6 do
+			kps[#kps + 1] = ColorSequenceKeypoint.new(i / 6, (i == 6) and Color3.new(1, 0, 0) or Color3.fromHSV(i / 6, 1, 1))
+		end
+		new("UIGradient", {Color = ColorSequence.new(kps)}, hue)
+		local hcur = new("Frame", {Size = UDim2.fromOffset(6, 18), BackgroundColor3 = white, BorderSizePixel = 0, ZIndex = 102}, hue)
+		new("UICorner", {CornerRadius = UDim.new(0, 3)}, hcur)
+		new("UIStroke", {Color = Color3.new(0, 0, 0), Transparency = 0.6, Thickness = 1}, hcur)
+
+		local prev = new("Frame", {
+			Size = UDim2.fromOffset(W - 20, 12), Position = UDim2.fromOffset(10, 162),
+			BorderSizePixel = 0, ZIndex = 101,
+		}, p)
+		pill(prev)
+
+		local function update(push)
+			sv.BackgroundColor3 = Color3.fromHSV(h, 1, 1)
+			cur.Position = UDim2.new(s, -6, 1 - v, -6)
+			hcur.Position = UDim2.new(h, -3, 0.5, -9)
+			local c = Color3.fromHSV(h, s, v)
+			prev.BackgroundColor3 = c
+			if push then setC(c) end
+		end
+		local function svFrom(pos)
+			s = math.clamp((pos.X - sv.AbsolutePosition.X) / sv.AbsoluteSize.X, 0, 1)
+			v = 1 - math.clamp((pos.Y - sv.AbsolutePosition.Y) / sv.AbsoluteSize.Y, 0, 1)
+			update(true)
+		end
+		local function hueFrom(pos)
+			h = math.clamp((pos.X - hue.AbsolutePosition.X) / hue.AbsoluteSize.X, 0, 0.9999)
+			update(true)
+		end
+		local function begin(fn)
+			return function(inp)
+				if inp.UserInputType == Enum.UserInputType.MouseButton1 or inp.UserInputType == Enum.UserInputType.Touch then
+					pickerDrag = fn
+					fn(pointerOf(inp))
+				end
+			end
+		end
+		sv.InputBegan:Connect(begin(svFrom))
+		hue.InputBegan:Connect(begin(hueFrom))
+		update(false)
+	end
+
+	-- =====================================================
+	-- ICONS (drawn from shapes, no asset IDs needed)
+	-- =====================================================
+	local function buildIcon(parent, kind)
+		local box = new("Frame", {Size = UDim2.fromOffset(18, 18), BackgroundTransparency = 1, BorderSizePixel = 0}, parent)
+		local parts = {}
+		local function rad(f, r)
+			if r == true then
+				new("UICorner", {CornerRadius = UDim.new(0.5, 0)}, f)
+			elseif r and r > 0 then
+				new("UICorner", {CornerRadius = UDim.new(0, r)}, f)
+			end
+		end
+		local function outline(par, x, y, w, h, r, rot)
+			local f = new("Frame", {Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y),
+				BackgroundTransparency = 1, BorderSizePixel = 0, Rotation = rot or 0}, par)
+			rad(f, r)
+			local s = new("UIStroke", {Thickness = 1.5}, f)
+			parts[#parts + 1] = {s, "Color"}
+			return f
+		end
+		local function solid(par, x, y, w, h, r, rot)
+			local f = new("Frame", {Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y),
+				BorderSizePixel = 0, Rotation = rot or 0}, par)
+			rad(f, r)
+			parts[#parts + 1] = {f, "BackgroundColor3"}
+			return f
+		end
+		local function clip(x, y, w, h)
+			return new("Frame", {Size = UDim2.fromOffset(w, h), Position = UDim2.fromOffset(x, y),
+				BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true}, box)
+		end
+
+		if kind == "person" then
+			box.ClipsDescendants = true
+			outline(box, 5, 2, 8, 8, true)
+			outline(box, 3, 14, 12, 12, true)
+		elseif kind == "glasses" then
+			outline(box, 1.5, 6, 6, 6, true)
+			outline(box, 10.5, 6, 6, 6, true)
+		elseif kind == "mouse" then
+			outline(box, 4, 2, 10, 14, 5)
+			solid(box, 8, 5, 2, 4, 1)
+		elseif kind == "image" then
+			local rect = outline(box, 2, 3, 14, 12, 3)
+			rect.ClipsDescendants = true
+			solid(rect, 2, 2, 3, 3, true)
+			solid(rect, 3, 6, 8, 8, 0, 45)
+			solid(rect, 8, 8, 6, 6, 0, 45)
+		elseif kind == "layers" then
+			outline(box, 5.5, 2, 7, 7, 0, 45)
+			local c1 = clip(0, 8.5, 18, 7)
+			outline(c1, 5.5, -3.5, 7, 7, 0, 45)
+			local c2 = clip(0, 11.5, 18, 7)
+			outline(c2, 5.5, -3.5, 7, 7, 0, 45)
+		elseif kind == "sliders" then
+			solid(box, 2, 3, 14, 2, 1)
+			solid(box, 2, 8, 14, 2, 1)
+			solid(box, 2, 13, 14, 2, 1)
+			solid(box, 10, 1.5, 5, 5, true)
+			solid(box, 3, 6.5, 5, 5, true)
+			solid(box, 9, 11.5, 5, 5, true)
+		end
+
+		local function setColor(col, animate)
+			for _, p in ipairs(parts) do
+				if animate then
+					TweenService:Create(p[1], quick, {[p[2]] = col}):Play()
+				else
+					p[1][p[2]] = col
+				end
+			end
+		end
+		return {box = box, setColor = setColor}
 	end
 
 	-- =====================================================
@@ -367,14 +567,17 @@ local ok, err = pcall(function()
 		closePopup()
 		for n, t in pairs(tabs) do
 			local active = (n == name)
-			TweenService:Create(t.btn, quick, {BackgroundTransparency = active and 0.9 or 1,
-				TextColor3 = active and T.text or T.muted}):Play()
-			TweenService:Create(t.dot, quick, {BackgroundColor3 = active and T.accent or T.muted}):Play()
+			TweenService:Create(t.btn, quick, {
+				BackgroundColor3 = T.accent,
+				BackgroundTransparency = active and 0.82 or 1,
+				TextColor3 = active and T.text or T.muted,
+			}):Play()
+			t.icon.setColor(active and T.accent or T.muted, true)
 			pages[n].Visible = active
 		end
 	end
 
-	local function addTab(name, y)
+	local function addTab(name, y, iconKind)
 		local btn = new("TextButton", {
 			Size = UDim2.fromOffset(170, 34), Position = UDim2.fromOffset(10, y), BackgroundTransparency = 1,
 			Text = name, TextXAlignment = Enum.TextXAlignment.Left, AutoButtonColor = false, BorderSizePixel = 0,
@@ -382,33 +585,33 @@ local ok, err = pcall(function()
 		corner(btn, -9)
 		new("UIPadding", {PaddingLeft = UDim.new(0, 38)}, btn)
 		styleText(btn, "m", 13, "muted")
-		local dot = new("Frame", {Size = UDim2.fromOffset(12, 12), Position = UDim2.new(0, -26, 0.5, -6), BorderSizePixel = 0}, btn)
-		new("UICorner", {CornerRadius = UDim.new(0, 4)}, dot)
+		local icon = buildIcon(btn, iconKind)
+		icon.box.Position = UDim2.new(0, -26, 0.5, -9)
 		bind(function()
 			local active = (current == name)
-			btn.BackgroundColor3 = T.text
-			btn.BackgroundTransparency = active and 0.9 or 1
+			btn.BackgroundColor3 = T.accent
+			btn.BackgroundTransparency = active and 0.82 or 1
 			btn.TextColor3 = active and T.text or T.muted
-			dot.BackgroundColor3 = active and T.accent or T.muted
+			icon.setColor(active and T.accent or T.muted)
 		end)
 		btn.MouseButton1Click:Connect(function() selectTab(name) end)
 		btn.MouseEnter:Connect(function()
-			if current ~= name then TweenService:Create(btn, quick, {BackgroundTransparency = 0.95}):Play() end
+			if current ~= name then TweenService:Create(btn, quick, {BackgroundTransparency = 0.92}):Play() end
 		end)
 		btn.MouseLeave:Connect(function()
 			if current ~= name then TweenService:Create(btn, quick, {BackgroundTransparency = 1}):Play() end
 		end)
-		tabs[name] = {btn = btn, dot = dot}
+		tabs[name] = {btn = btn, icon = icon}
 	end
 
 	sectionLabel("PROFILE", 78)
-	addTab("Avatar", 98)
-	addTab("Accessories", 136)
-	addTab("Legit", 174)
+	addTab("Avatar", 98, "person")
+	addTab("Accessories", 136, "glasses")
+	addTab("Legit", 174, "mouse")
 	sectionLabel("COMMON", 228)
-	addTab("Personalization", 248)
-	addTab("Inventory", 286)
-	addTab("Miscellaneous", 324)
+	addTab("Personalization", 248, "image")
+	addTab("Inventory", 286, "layers")
+	addTab("Miscellaneous", 324, "sliders")
 
 	local av = new("Frame", {Size = UDim2.fromOffset(32, 32), Position = UDim2.new(0, 18, 1, -52), BorderSizePixel = 0}, window)
 	pill(av)
@@ -460,7 +663,8 @@ local ok, err = pcall(function()
 			BackgroundTransparency = 1, BorderSizePixel = 0}, parent)
 		local lbl
 		if kind ~= "button" then
-			lbl = label(row, text, {Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(14, 0)})
+			lbl = label(row, text, {Size = UDim2.new(0.5, 0, 1, 0), Position = UDim2.fromOffset(14, 0),
+				TextTruncate = Enum.TextTruncate.AtEnd})
 			if cfg.input then lbl.Size = UDim2.new(0, 112, 1, 0) end
 		end
 		if i < total then
@@ -599,21 +803,18 @@ local ok, err = pcall(function()
 			end)
 
 		elseif kind == "color" then
-			local sw = new("Frame", {Size = UDim2.fromOffset(16, 16), Position = UDim2.new(1, -122, 0.5, -8), BorderSizePixel = 0}, row)
-			pill(sw)
-			stroke(sw, 0.1)
-			local _, tb = makeBox(row, 84, "#FFFFFF", UDim2.new(1, -98, 0.5, -12))
-			local function refresh()
-				local c = get()
-				sw.BackgroundColor3 = c
-				tb.Text = toHex(c)
-			end
+			local sw = new("TextButton", {Size = UDim2.fromOffset(44, 22), Position = UDim2.new(1, -58, 0.5, -11),
+				Text = "", AutoButtonColor = false, BorderSizePixel = 0}, row)
+			corner(sw, -11)
+			local sws = new("UIStroke", {Color = Color3.new(1, 1, 1), Transparency = 0.75, Thickness = 1}, sw)
+			pcall(function() sws.ApplyStrokeMode = Enum.ApplyStrokeMode.Border end)
+			local function refresh() sw.BackgroundColor3 = get() end
 			ctl.refresh = refresh
 			bind(refresh)
-			tb.FocusLost:Connect(function()
-				local c = fromHex(tb.Text)
-				if c then set(c) end
-				refresh()
+			sw.MouseEnter:Connect(function() sws.Transparency = 0.3 end)
+			sw.MouseLeave:Connect(function() sws.Transparency = 0.75 end)
+			sw.MouseButton1Click:Connect(function()
+				openColorPicker(sw, get, function(c) set(c) end)
 			end)
 
 		elseif kind == "swatches" then
@@ -742,8 +943,15 @@ local ok, err = pcall(function()
 		end
 	end
 
+	local function isAdded(v)
+		for _, e in ipairs(Added) do
+			if e.inst == v then return true end
+		end
+		return false
+	end
 	local APPEAR = {"Accessory", "Shirt", "Pants", "ShirtGraphic", "BodyColors"}
 	local function isAppearance(v)
+		if isAdded(v) then return false end
 		for _, c in ipairs(APPEAR) do if v:IsA(c) then return true end end
 		return false
 	end
@@ -759,6 +967,42 @@ local ok, err = pcall(function()
 		local f = head and head:FindFirstChildOfClass("Decal")
 		snap.face = f and f.Texture
 		return snap
+	end
+
+	local function attachAcc(hum, acc)
+		local good = pcall(function() hum:AddAccessory(acc) end)
+		if not good then good = pcall(function() acc.Parent = hum.Parent end) end
+		return good
+	end
+	local function removeLooseAccessories(char)
+		for _, v in ipairs(char:GetChildren()) do
+			if v:IsA("Accessory") and not isAdded(v) then v:Destroy() end
+		end
+	end
+	local ACC_FIELDS = {"HatAccessory", "HairAccessory", "FaceAccessory", "NeckAccessory",
+		"ShouldersAccessory", "FrontAccessory", "BackAccessory", "WaistAccessory"}
+	local function clearDescAccessories(d)
+		pcall(function() d:SetAccessories({}, true) end)
+		for _, f in ipairs(ACC_FIELDS) do pcall(function() d[f] = "" end) end
+	end
+
+	-- Accessory loading (used by the avatar changer and the Accessories tab)
+	local function loadAccessory(id)
+		local sources = {
+			function() return InsertService and InsertService:LoadAsset(id) end,
+			function() local r = game:GetObjects("rbxassetid://" .. id); return r and r[1] end,
+		}
+		for _, src in ipairs(sources) do
+			local o, model = pcall(src)
+			if o and model then
+				local acc = model:IsA("Accessory") and model or model:FindFirstChildWhichIsA("Accessory", true)
+				if acc then
+					acc.Parent = nil
+					if model ~= acc then pcall(function() model:Destroy() end) end
+					return acc
+				end
+			end
+		end
 	end
 
 	-- Korblox
@@ -858,6 +1102,34 @@ local ok, err = pcall(function()
 		if Head.on then doHeadless(true) end
 	end
 
+	-- Finds the target player's accessories (hair, hats, etc) using up to 3 methods
+	local function getAccessoryModels(id, fullDesc, accList, hum)
+		local list = {}
+		local o, model = pcall(function() return Players:GetCharacterAppearanceAsync(id) end)
+		if o and model then
+			for _, v in ipairs(model:GetChildren()) do
+				if v:IsA("Accessory") then list[#list + 1] = v end
+			end
+		end
+		if #list > 0 then return list, "appearance" end
+
+		if fullDesc then
+			local o2, m2 = pcall(function() return Players:CreateHumanoidModelFromDescription(fullDesc, hum.RigType) end)
+			if o2 and m2 then
+				for _, v in ipairs(m2:GetDescendants()) do
+					if v:IsA("Accessory") then list[#list + 1] = v end
+				end
+			end
+		end
+		if #list > 0 then return list, "model" end
+
+		for _, a in ipairs(accList) do
+			local acc = loadAccessory(a.AssetId)
+			if acc then list[#list + 1] = acc end
+		end
+		return list, "assets"
+	end
+
 	-- Avatar changer
 	local function applyAvatar()
 		local char, hum = getChar()
@@ -873,62 +1145,98 @@ local ok, err = pcall(function()
 			Avatar.original = o and d or nil
 		end
 
+		local fullDesc, accList, applied = nil, {}, false
 		local o, desc = pcall(function() return Players:GetHumanoidDescriptionFromUserId(id) end)
 		if o and desc then
+			pcall(function() fullDesc = desc:Clone() end)
+			pcall(function() accList = desc:GetAccessories(true) end)
+			-- the engine can't load accessory models on the client, so those are added manually below
+			clearDescAccessories(desc)
 			local o2, e2 = pcall(function() hum:ApplyDescription(desc) end)
 			if o2 then
+				applied = true
 				Avatar.method = "desc"
-				Kork.orig, Head.orig = nil, nil
-				reapplyExtras()
-				setStatus("avatar", "Applied: " .. id)
-				return true
+			else
+				print("GlassUI: ApplyDescription failed: " .. tostring(e2))
 			end
-			print("GlassUI: ApplyDescription failed: " .. tostring(e2))
 		end
 
-		local o3, e3 = pcall(function()
-			local model = Players:GetCharacterAppearanceAsync(id)
-			for _, v in ipairs(char:GetChildren()) do
-				if isAppearance(v) then v:Destroy() end
+		if not applied then
+			local o3, e3 = pcall(function()
+				local model = Players:GetCharacterAppearanceAsync(id)
+				for _, v in ipairs(char:GetChildren()) do
+					if isAppearance(v) and not v:IsA("Accessory") then v:Destroy() end
+				end
+				for _, v in ipairs(model:GetChildren()) do
+					if isAppearance(v) and not v:IsA("Accessory") then v.Parent = char end
+				end
+				local head = char:FindFirstChild("Head")
+				local mHead = model:FindFirstChild("Head")
+				local face = head and head:FindFirstChildOfClass("Decal")
+				local mFace = mHead and mHead:FindFirstChildOfClass("Decal")
+				if face and mFace then face.Texture = mFace.Texture end
+			end)
+			if not o3 then
+				print("GlassUI: manual avatar method failed: " .. tostring(e3))
+				setStatus("avatar", "Could not load avatar", true)
+				return false
 			end
-			for _, v in ipairs(model:GetChildren()) do
-				if v:IsA("Accessory") then hum:AddAccessory(v)
-				elseif isAppearance(v) then v.Parent = char end
-			end
-			local head = char:FindFirstChild("Head")
-			local mHead = model:FindFirstChild("Head")
-			local face = head and head:FindFirstChildOfClass("Decal")
-			local mFace = mHead and mHead:FindFirstChildOfClass("Decal")
-			if face and mFace then face.Texture = mFace.Texture end
-		end)
-		if o3 then
 			Avatar.method = "manual"
-			reapplyExtras()
-			setStatus("avatar", "Applied: " .. id)
-			return true
 		end
-		print("GlassUI: manual avatar method failed: " .. tostring(e3))
-		setStatus("avatar", "Could not load avatar", true)
-		return false
+
+		Kork.orig, Head.orig = nil, nil
+
+		local models, how = getAccessoryModels(id, fullDesc, accList, hum)
+		local n = 0
+		if #models > 0 then
+			removeLooseAccessories(char)
+			for _, acc in ipairs(models) do
+				if attachAcc(hum, acc) then n = n + 1 end
+			end
+		end
+		reapplyExtras()
+
+		if n == 0 and #accList > 0 then
+			setStatus("avatar", "Applied " .. id .. " (accessories failed)", true)
+		else
+			setStatus("avatar", "Applied " .. id .. " (" .. n .. " accessories)")
+		end
+		print("GlassUI: accessory source: " .. tostring(how))
+		return true
 	end
 
 	local function restoreAvatar()
 		local char, hum = getChar()
-		if char and Avatar.method == "desc" and Avatar.original then
-			pcall(function() hum:ApplyDescription(Avatar.original) end)
+		if char and Avatar.method ~= nil then
+			if Avatar.method == "desc" and Avatar.original then
+				pcall(function()
+					clearDescAccessories(Avatar.original)
+					hum:ApplyDescription(Avatar.original)
+				end)
+			end
+			if Avatar.snap then
+				pcall(function()
+					if Avatar.method == "manual" then
+						for _, v in ipairs(char:GetChildren()) do
+							if isAppearance(v) and not v:IsA("Accessory") then v:Destroy() end
+						end
+					end
+					removeLooseAccessories(char)
+					for _, v in ipairs(Avatar.snap.items) do
+						if v:IsA("Accessory") then
+							attachAcc(hum, v)
+						elseif Avatar.method == "manual" then
+							v.Parent = char
+						end
+					end
+					if Avatar.method == "manual" then
+						local head = char:FindFirstChild("Head")
+						local f = head and head:FindFirstChildOfClass("Decal")
+						if f and Avatar.snap.face then f.Texture = Avatar.snap.face end
+					end
+				end)
+			end
 			Kork.orig, Head.orig = nil, nil
-		elseif char and Avatar.method == "manual" and Avatar.snap then
-			pcall(function()
-				for _, v in ipairs(char:GetChildren()) do
-					if isAppearance(v) then v:Destroy() end
-				end
-				for _, v in ipairs(Avatar.snap.items) do
-					if v:IsA("Accessory") then hum:AddAccessory(v) else v.Parent = char end
-				end
-				local head = char:FindFirstChild("Head")
-				local f = head and head:FindFirstChildOfClass("Decal")
-				if f and Avatar.snap.face then f.Texture = Avatar.snap.face end
-			end)
 		end
 		Avatar.method, Avatar.original, Avatar.snap = nil, nil, nil
 		reapplyExtras()
@@ -944,38 +1252,16 @@ local ok, err = pcall(function()
 		end)
 	end
 
-	-- Accessories
+	-- Accessories tab
 	local ACC_TYPES = {[8] = "Hat", [41] = "Hair", [42] = "Face", [43] = "Neck", [44] = "Shoulder", [45] = "Front", [46] = "Back", [47] = "Waist"}
-
-	local function loadAccessory(id)
-		local sources = {
-			function() return InsertService and InsertService:LoadAsset(id) end,
-			function() local r = game:GetObjects("rbxassetid://" .. id); return r and r[1] end,
-		}
-		for _, src in ipairs(sources) do
-			local o, model = pcall(src)
-			if o and model then
-				local acc = model:IsA("Accessory") and model or model:FindFirstChildWhichIsA("Accessory", true)
-				if acc then
-					acc.Parent = nil
-					if model ~= acc then pcall(function() model:Destroy() end) end
-					return acc
-				end
-			end
-		end
-	end
 
 	local function addAccessory(id)
 		local char, hum = getChar()
 		if not char then setStatus("acc", "No character found", true) return false end
 		local acc = loadAccessory(id)
-		if acc then
-			local o = pcall(function() hum:AddAccessory(acc) end)
-			if not o then o = pcall(function() acc.Parent = char end) end
-			if o then
-				Added[#Added + 1] = {id = id, inst = acc}
-				return true
-			end
+		if acc and attachAcc(hum, acc) then
+			Added[#Added + 1] = {id = id, inst = acc}
+			return true
 		end
 		local o, e = pcall(function()
 			local d = hum:GetAppliedDescription()
@@ -1066,10 +1352,10 @@ local ok, err = pcall(function()
 			local hum = char:WaitForChild("Humanoid", 10)
 			if not hum then return end
 			waitFn(1.5)
-			if Avatar.on then applyAvatar() else reapplyExtras() end
 			local ids = {}
 			for _, e in ipairs(Added) do ids[#ids + 1] = e.id end
 			Added = {}
+			if Avatar.on then applyAvatar() else reapplyExtras() end
 			if Acc.keep then
 				for _, id in ipairs(ids) do addAccessory(id) end
 			end
@@ -1091,7 +1377,7 @@ local ok, err = pcall(function()
 	end
 	local function resetTheme()
 		applyPreset("Midnight")
-		T.radius, T.family, T.sizeOffset, T.uiScale = 18, "Gotham", 0, 1
+		T.family, T.uiScale = "Gotham", 1
 		applyTheme()
 		setStatus("theme", "Theme reset")
 	end
@@ -1210,6 +1496,7 @@ local ok, err = pcall(function()
 				{"Field Transparency", "slider", {key = "fieldTrans", min = 0, max = 1, step = 0.01, format = pct}},
 				{"Outline Transparency", "slider", {key = "strokeTrans", min = 0, max = 1, step = 0.01, format = pct}},
 				{"Gradient Strength", "slider", {key = "gradient", min = 0, max = 1, step = 0.01, format = pct}},
+				{"Glow Strength", "slider", {key = "glow", min = 0, max = 1, step = 0.01, format = pct}},
 			}},
 			{"Shape & Text", {
 				{"Corner Radius", "slider", {key = "radius", min = 0, max = 28, step = 1, format = int}},
@@ -1274,45 +1561,49 @@ local ok, err = pcall(function()
 		left = {
 			{"Interface", {
 				{"Menu Key", "dropdown", {key = "menuKey", options = KEYS, width = 100}},
-				{"Reset Position", "arrow", {onClick = function() window.Position = UDim2.fromScale(0.5, 0.5) end}},
+				{"Reset Position", "arrow", {onClick = function() root.Position = UDim2.fromScale(0.5, 0.5) end}},
 				{"Reset Theme", "arrow", {onClick = resetTheme}},
 				{"Unload UI", "arrow", {onClick = unload}},
 			}},
 		},
 		right = {
 			{"About", {
-				{"Version", "status", {text = "1.0"}},
+				{"Version", "status", {text = "1.1"}},
 				{"Mode", "status", {text = "Client sided"}},
 			}},
 		},
 	})
 
 	-- =====================================================
-	-- DRAGGING + TOGGLE KEY
+	-- DRAGGING + COLOR PICKER DRAG + TOGGLE KEY
 	-- =====================================================
 	local dragging, dragStart, startPos = false, nil, nil
 	topbar.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = true
 			dragStart = input.Position
-			startPos = window.Position
+			startPos = root.Position
 			closePopup()
 		end
 	end)
 	connect(UIS.InputChanged, function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+		local moving = input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch
+		if not moving then return end
+		if pickerDrag then pickerDrag(pointerOf(input)) end
+		if dragging then
 			local d = input.Position - dragStart
-			window.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+			root.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
 		end
 	end)
 	connect(UIS.InputEnded, function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = false
+			pickerDrag = nil
 		end
 	end)
 	connect(UIS.InputBegan, function(input)
 		if input.KeyCode.Name == T.menuKey then
-			window.Visible = not window.Visible
+			root.Visible = not root.Visible
 			closePopup()
 			pcall(updateBlur)
 		end
